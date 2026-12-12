@@ -17,8 +17,7 @@ fai una previsione, sperimenta e interpreta i risultati.
 - [Binomiale](capitoli/binomiale.qmd): quanti successi in un numero fissato di prove?
 - [Poissoniana](capitoli/poisson.qmd): quanti eventi in un'unità di osservazione?
 - [Esponenziale](capitoli/esponenziale.qmd): quanto tempo passa fra due eventi?
-- [Gaussiana](capitoli/gaussiana.qmd) — come si distribuiscono gli scarti di misure ripetute?
-  [Apri la simulazione gaussiana](interattivi/gaussiana_lab1.html).
+- [Gaussiana](capitoli/gaussiana.qmd) — come si distribuisce una componente della velocità delle molecole di un gas ideale?
 
 Puoi leggere prima il capitolo comune oppure consultarlo attraverso i rimandi
 nei singoli laboratori. I riquadri **Da ricordare** raccolgono i risultati

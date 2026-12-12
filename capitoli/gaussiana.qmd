@@ -1,35 +1,43 @@
 # La distribuzione gaussiana {#sec-gaussiana}
 
-Ripetiamo la misura di una lunghezza e sottraiamo un valore di riferimento.
-Ogni osservazione è uno **scarto** $x$, che può essere positivo o negativo.
-Quando molti piccoli contributi indipendenti concorrono allo scarto, una
-gaussiana può descriverne la distribuzione. Nel laboratorio assumiamo che
-gli scarti siano indipendenti e seguano tutti lo stesso modello.
+Consideriamo un gas ideale classico in equilibrio termico e scegliamo un
+asse. Indichiamo con $x=v_x$ la componente della velocità di una molecola
+lungo quell'asse. Il segno di $x$ indica il verso del moto. Nel modello di
+Maxwell–Boltzmann questa componente è gaussiana. Nel riferimento in cui il
+gas è a riposo, il modulo della velocità segue la distribuzione di Maxwell.
 
-## Centro e dispersione
+La media $\mu$ è la componente della velocità d'insieme del gas lungo l'asse.
+È zero nel sistema di riferimento in cui il gas è a riposo. La deviazione
+standard $\sigma=\sqrt{k_\mathrm{B}T/m}$ descrive l'agitazione termica, con
+$T$ temperatura assoluta, $m$ massa della molecola e $k_\mathrm{B}$ costante
+di Boltzmann. Nella simulazione fissiamo $\mu$ e $\sigma$ e generiamo ogni
+valore con un'estrazione indipendente da questa distribuzione.
 
-La distribuzione gaussiana, o normale, ha densità
+Ovviamente questo è solamente un esempio, ce ne sono molti altri.
+
+## Media e deviazione standard e variabile in forma standard
+
+La densità di probabilità gaussiana (o normale) è:
 
 $$
-p(x;\mu,\sigma)=\frac{1}{\sigma\sqrt{2\pi}}\,
+N(x;\mu,\sigma)=\frac{1}{\sigma\sqrt{2\pi}}\,
 \exp\!\left[-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2\right],
 \qquad -\infty<x<+\infty,\quad \sigma>0.
 $$ {#eq-gaussiana}
 
-La media $\mu$ determina il centro e la deviazione standard $\sigma$
-determina la larghezza. La varianza è $\sigma^2$. Aumentando $\sigma$,
+La densità di probabilità è simmetrica intorno alla media $\mu$ e la deviazione standard $\sigma$ ne
+determina la larghezza. Aumentando $\sigma$,
 la curva si allarga e il suo massimo si abbassa: l'area totale rimane 1.
-Se $x$ è espresso in millimetri, anche $\mu$ e $\sigma$ si misurano in
-millimetri e la densità in $\mathrm{mm}^{-1}$.
 
-## Standardizzazione e probabilità
-
-Standardizzando $x$ si ottiene una gaussiana con media 0 e deviazione
-standard 1,
+Standardizzando $x$ attraverso la variabile $z$, si ottiene una gaussiana con media 0 e deviazione standard 1:
 
 $$
-z=\frac{x-\mu}{\sigma}.
+z=\frac{x-\mu}{\sigma} \qquad \Rightarrow \qquad N(z;\mu=0,\sigma=1)=\frac{1}{\sqrt{2\pi}}\,
+\exp\!\left[-\frac{z^2}{2}\right],
+\qquad -\infty<z<+\infty.
 $$
+
+## Probabilità
 
 Se $\Phi(z)$ è la [cumulativa](distribuzioni-stimatori.qmd#sec-cumulativa)
 della gaussiana standard, la probabilità fra due soglie $a\leq b$ è
@@ -40,12 +48,12 @@ P(a\leq x\leq b)=
 \Phi\!\left(\frac{a-\mu}{\sigma}\right).
 $$
 
-Per esempio, con $\mu=1\,\mathrm{mm}$ e $\sigma=2\,\mathrm{mm}$,
-le soglie $-1$ e $3\,\mathrm{mm}$ corrispondono a $z=-1$ e $z=1$.
+Per esempio, con $\mu=100\,\mathrm{m/s}$ e $\sigma=200\,\mathrm{m/s}$,
+le soglie $-100\,\mathrm{m/s}$ e $300\,\mathrm{m/s}$ corrispondono a $z=-1$ e $z=1$.
 La probabilità fra le due soglie è circa il 68,27%.
 
 ::: {.callout-note title="La regola del 68–95–99,7" icon=false}
-La probabilità che uno scarto cada entro $k$ deviazioni standard dalla
+La probabilità che $x$ cada entro $k$ deviazioni standard dalla
 media dipende solo da $k$.
 
 | Intervallo | Probabilità |
@@ -56,38 +64,40 @@ media dipende solo da $k$.
 
 :::
 
-## Dalle singole misure alla media
+## Dalle singole osservazioni alla media
 
-Per $M$ misure indipendenti, la media campionaria $\bar{x}$ ha media $\mu$
+Per $M$ estrazioni indipendenti dalla stessa gaussiana, anche la media
+campionaria $\bar{x}$ è esattamente gaussiana per ogni $M$, con media $\mu$
 e deviazione standard $\sigma/\sqrt{M}$. La deviazione standard $s$ del
-campione stima la dispersione delle singole misure, mentre $s/\sqrt{M}$
+campione stima la dispersione dei singoli valori, mentre $s/\sqrt{M}$
 stima quella della media. Per le definizioni, vedi
 [Dal campione alle stime](distribuzioni-stimatori.qmd#sec-stimatori).
 
 ## Prova tu {#sec-attivita-gaussiana}
 
-1. **Sposta il centro.** Con $\sigma=1\,\mathrm{mm}$ passa da $\mu=0$ a
-   $\mu=2\,\mathrm{mm}$. Come cambia $P(x\leq 0)$?
+1. **Sposta il centro.** Seleziona l'evento $x\leq a$ con $a=0$.
+   Con $\sigma=100\,\mathrm{m/s}$, passa da $\mu=0$ a $\mu=200\,\mathrm{m/s}$.
+   Come cambia la probabilità?
 2. **Confronta intervalli fissi e intervalli in unità di $\sigma$.** Imposta
-   $\mu=0$, seleziona $\mu\pm\sigma$ e poi raddoppia $\sigma$. Osserva la
-   probabilità con gli stessi estremi e poi seleziona di nuovo
+   $\mu=0$ e $\sigma=100\,\mathrm{m/s}$. Seleziona $\mu\pm\sigma$ e poi
+   raddoppia $\sigma$. Osserva la probabilità con gli stessi estremi e poi seleziona di nuovo
    $\mu\pm\sigma$ per aggiornare gli estremi.
 3. **Confronta teoria e simulazione.** Seleziona in successione
    $\mu\pm\sigma$, $\mu\pm2\sigma$ e $\mu\pm3\sigma$. Confronta le frequenze
-   con le probabilità dopo 100 misure e dopo averne aggiunte altre 10.000.
-   Osserva anche come cambia la stima $s/\sqrt{M}$.
+   con le probabilità dopo 100 osservazioni e dopo averne aggiunte altre
+   10.000. Osserva anche come cambia la stima $s/\sqrt{M}$.
 
 [Apri il laboratorio sulla gaussiana in una nuova scheda](../interattivi/gaussiana_lab1.html){target="_blank" rel="noopener" .lab-open}
 ```{=html}
 <iframe id="gaussiana-frame" class="lab-frame"
   src="../interattivi/gaussiana_lab1.html?embed=1"
-  title="Laboratorio sulla distribuzione gaussiana e sulle misure ripetute"
+  title="Laboratorio sulla distribuzione gaussiana di una componente della velocità"
   loading="lazy" sandbox="allow-scripts allow-downloads"
   style="width:100%;height:1600px;border:0;" allowfullscreen></iframe>
 ```
 
 ::: {.callout-tip title="Confronta le tue risposte" collapse=true icon=false}
-Spostando $\mu$ da 0 a $2\,\mathrm{mm}$, la soglia zero passa dal centro
+Spostando $\mu$ da 0 a $200\,\mathrm{m/s}$, la soglia zero passa dal centro
 a due deviazioni standard sotto la media. La probabilità scende dal 50%
 a circa il 2,28%. Raddoppiando $\sigma$ con $\mu=0$, la probabilità nel
 vecchio intervallo scende a circa il 38,29%. Il nuovo intervallo

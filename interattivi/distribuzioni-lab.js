@@ -9,8 +9,8 @@
   const gaussian = model === 'gaussiana';
   const exponential = model === 'esponenziale';
   const variable = discrete ? 'k' : gaussian ? 'x' : 'τ';
-  const unit = discrete ? '' : gaussian ? ' mm' : ' s';
-  const inverseUnit = gaussian ? 'mm⁻¹' : 's⁻¹';
+  const unit = discrete ? '' : gaussian ? ' m/s' : ' s';
+  const inverseUnit = gaussian ? 's/m' : 's⁻¹';
   const MAX_SAMPLES = 100000;
   let parameter = Number($('parameter').value), values = [], timer = null;
   let sigma = gaussian ? Number($('sigma').value) : null;
@@ -102,8 +102,12 @@
     const svg = $('plot');
     const radius = gaussian ? values.reduce((r, x) => Math.max(r, Math.abs(x - parameter)), 4 * sigma) : 0;
     const span = gaussian ? 2 * radius : values.reduce((max, x) => Math.max(max, x), 6 / parameter);
-    let requested = Number($('binWidth').value);
-    if (!(requested >= .001 && requested <= 1000)) {requested = defaultBinWidth(); $('binWidth').value = requested;}
+    const binWidth = $('binWidth');
+    let requested = Number(binWidth.value);
+    if (!(requested >= Number(binWidth.min) && requested <= Number(binWidth.max))) {
+      requested = defaultBinWidth();
+      binWidth.value = requested;
+    }
     const width = Math.max(requested, span / 160);
     const halfBins = gaussian ? Math.min(80, Math.ceil(radius / width)) : 0;
     const xmin = gaussian ? parameter - halfBins * width : 0;
@@ -115,7 +119,7 @@
     const density = gaussian ? x => S.normalDensity((x - parameter) / sigma) / sigma : x => parameter * Math.exp(-parameter * x);
     const peak = density(gaussian ? parameter : 0);
     const ymax = S.niceMax(Math.max(peak, ...distribution.map(d => d.density || 0)) * 1.15);
-    const f = S.axes(svg, {xmin, xmax: h.xmax, ymax, xLabel: gaussian ? 'Scarto dalla misura di riferimento · x (mm)' : 'Tempo fra eventi · τ (s)', yLabel: `Densità (${inverseUnit})`, rightScale: values.length * width});
+    const f = S.axes(svg, {xmin, xmax: h.xmax, ymax, xLabel: gaussian ? 'Componente della velocità · x (m/s)' : 'Tempo fra eventi · τ (s)', yLabel: `Densità (${inverseUnit})`, rightScale: values.length * width});
     let lo = xmin, hi = h.xmax;
     if (event.type === 'le') hi = Math.min(hi, event.a);
     else if (event.type === 'ge') lo = Math.max(lo, event.a);
@@ -163,8 +167,8 @@
     text('eventDetail', values.length ? `${hits.toLocaleString('it-IT')} casi su ${values.length.toLocaleString('it-IT')}. Una frequenza nulla non implica una probabilità nulla.` : 'Simula dei dati per confrontare previsione e frequenza.');
   }
   function renderStats() {
-    const units = unit, varianceUnits = unit ? unit + '²' : '';
-    text('statM', values.length.toLocaleString('it-IT')); text('obsM', discrete ? 'conteggi raccolti' : gaussian ? 'scarti misurati' : 'intervalli completi');
+    const units = unit, varianceUnits = gaussian ? ' (m/s)²' : unit ? unit + '²' : '';
+    text('statM', values.length.toLocaleString('it-IT')); text('obsM', discrete ? 'conteggi raccolti' : gaussian ? 'molecole simulate' : 'intervalli completi');
     text('statMean', S.fmt(expectedMean()) + units); text('obsMean', 'Stima: ' + S.fmt(sample.mean) + (sample.mean === null ? '' : units));
     text('statVariance', S.fmt(expectedVariance()) + varianceUnits); text('obsVariance', 'Stima: ' + S.fmt(sample.variance) + (sample.variance === null ? '' : varianceUnits));
     text('statSd', S.fmt(Math.sqrt(expectedVariance())) + units); text('obsSd', 'Stima: ' + S.fmt(sample.sd) + (sample.sd === null ? '' : units));
@@ -284,7 +288,7 @@
     for (const id of ['age', 'future']) $(id).addEventListener('change', () => {let value = Number($(id).value); if (!Number.isFinite(value)) value = 0; $(id).value = S.clamp(value, 0, 1000); renderMemory();});
   }
   $('exportSamples').addEventListener('click', () => {
-    const headers = gaussian ? ['mu_mm', 'sigma_mm', 'x_mm'] : discrete ? ['mu', 'k'] : ['lambda_per_s', 'tau_s'];
+    const headers = gaussian ? ['mu_m_per_s', 'sigma_m_per_s', 'x_m_per_s'] : discrete ? ['mu', 'k'] : ['lambda_per_s', 'tau_s'];
     const parameters = gaussian ? [parameter, sigma] : [parameter];
     S.csv(model + '-campione.csv', [['osservazione', ...headers], ...values.map((v, i) => [i + 1, ...parameters, v])]);
   });
@@ -295,7 +299,7 @@
       return;
     }
     const parameters = gaussian ? [parameter, sigma] : [parameter];
-    const headers = gaussian ? ['mu_mm', 'sigma_mm', 'M', 'a_mm', 'b_mm', 'probabilita_intervallo', 'conteggi', 'densita_per_mm']
+    const headers = gaussian ? ['mu_m_per_s', 'sigma_m_per_s', 'M', 'a_m_per_s', 'b_m_per_s', 'probabilita_intervallo', 'conteggi', 'densita_s_per_m']
       : ['lambda_per_s', 'M', 'a_s', 'b_s', 'probabilita_intervallo', 'conteggi', 'densita_per_s'];
     S.csv(model + '-distribuzione.csv', [headers, ...distribution.map(d => [...parameters, values.length, d.a, d.b, d.p, d.count, d.density ?? ''])]);
   });

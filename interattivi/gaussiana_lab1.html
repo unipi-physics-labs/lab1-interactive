@@ -12,35 +12,35 @@
 <main>
   <header>
     <div class="masthead"><span class="tag">Lab1 · Probabilità e statistica</span><span>Laboratorio interattivo</span></div>
-    <h1>Gaussiana: simulare misure ripetute</h1>
-    <p>Varia la media e la dispersione degli scarti da una misura di riferimento. Confronta la densità teorica con l’istogramma dei dati simulati.</p>
+    <h1>Velocità molecolari in un gas ideale</h1>
+    <p>Ogni osservazione è la componente della velocità di una molecola lungo un asse. Varia la velocità media del gas e la dispersione dovuta all’agitazione termica.</p>
   </header>
   <noscript><p class="error">Per usare la simulazione occorre abilitare JavaScript.</p></noscript>
 
   <section class="panel controls" aria-label="Parametri del modello">
     <div>
       <div class="control-head">
-        <label for="parameter">Media μ (mm)</label>
-        <input class="number-field" id="parameter" type="number" min="-20" max="20" step="0.1" value="0">
+        <label for="parameter">Media μ (m/s)</label>
+        <input class="number-field" id="parameter" type="number" min="-2000" max="2000" step="10" value="0">
       </div>
-      <input id="parameterRange" aria-label="Media μ (mm), cursore" type="range" min="-20" max="20" step="0.1" value="0">
-      <div class="bounds"><span>−20</span><span>20</span></div>
-      <p class="control-help">μ sposta il centro della distribuzione.</p>
+      <input id="parameterRange" aria-label="Media μ (m/s), cursore" type="range" min="-2000" max="2000" step="10" value="0">
+      <div class="bounds"><span>−2.000</span><span>2.000</span></div>
+      <p class="control-help">μ è la componente della velocità d’insieme del gas.</p>
     </div>
     <div>
       <div class="control-head">
-        <label for="sigma">Deviazione standard σ (mm)</label>
-        <input class="number-field" id="sigma" type="number" min="0.1" max="10" step="0.1" value="1">
+        <label for="sigma">Deviazione standard σ (m/s)</label>
+        <input class="number-field" id="sigma" type="number" min="10" max="1000" step="10" value="100">
       </div>
-      <input id="sigmaRange" aria-label="Deviazione standard σ (mm), cursore" type="range" min="0.1" max="10" step="0.1" value="1">
-      <div class="bounds"><span>0,1</span><span>10</span></div>
-      <p class="control-help">σ regola la larghezza della distribuzione.</p>
+      <input id="sigmaRange" aria-label="Deviazione standard σ (m/s), cursore" type="range" min="10" max="1000" step="10" value="100">
+      <div class="bounds"><span>10</span><span>1.000</span></div>
+      <p class="control-help">A parità di massa, σ cresce con la temperatura.</p>
     </div>
   </section>
   <p class="context-message">Cambiando μ o σ inizi un nuovo campione.</p>
 
   <div class="actions">
-    <button class="primary" data-add="1">Simula 1 misura</button>
+    <button class="primary" data-add="1">Simula 1 molecola</button>
     <button data-add="100">+100</button>
     <button data-add="1000">+1.000</button>
     <button data-add="10000">+10.000</button>
@@ -51,7 +51,7 @@
 
   <div class="workspace">
     <section class="panel chart-panel" aria-labelledby="chartTitle">
-      <h2 id="chartTitle">Distribuzione degli scarti</h2>
+      <h2 id="chartTitle">Distribuzione della componente della velocità</h2>
       <p class="sub">L’area azzurra sotto la curva rappresenta la probabilità dell’evento selezionato. L’area di ogni barra è la frequenza relativa nel suo intervallo.</p>
       <div class="legend">
         <span><i class="key"></i>Densità teorica</span>
@@ -60,14 +60,14 @@
         <label class="sample-mean"><input type="checkbox" id="showSampleMean" checked><i class="key sample"></i>Media campionaria</label>
       </div>
       <div class="bin-control">
-        <label for="binWidth">Larghezza degli intervalli h (mm)</label>
-        <input id="binWidth" class="number-field" type="number" min="0.001" max="1000" step="any" value="0.25">
+        <label for="binWidth">Larghezza degli intervalli h (m/s)</label>
+        <input id="binWidth" class="number-field" type="number" min="0.1" max="100000" step="any" value="25">
         <span id="binNote"></span>
       </div>
       <p class="axis-info">Scala destra per l’istogramma. Conteggi per intervallo = densità × M × h.</p>
       <div class="plot-scroll">
         <svg class="chart" viewBox="0 0 760 430" aria-labelledby="plotTitle plotDesc">
-          <title id="plotTitle">Densità gaussiana e istogramma degli scarti simulati</title>
+          <title id="plotTitle">Densità gaussiana e istogramma dei dati simulati</title>
           <desc id="plotDesc">Densità a sinistra e conteggi a destra. Seleziona un intervallo nel grafico o usa i controlli dell’evento qui sotto.</desc>
           <g id="plot"></g>
         </svg>
@@ -89,8 +89,8 @@
               <option value="between" selected>Tra a e b</option>
             </select>
           </label>
-          <label for="eventA">a (mm)<input id="eventA" type="number" min="-1000" max="1000" step="any" value="-1"></label>
-          <label id="eventBLabel" for="eventB">b (mm)<input id="eventB" type="number" min="-1000" max="1000" step="any" value="1"></label>
+          <label for="eventA">a (m/s)<input id="eventA" type="number" min="-100000" max="100000" step="any" value="-100"></label>
+          <label id="eventBLabel" for="eventB">b (m/s)<input id="eventB" type="number" min="-100000" max="100000" step="any" value="100"></label>
         </div>
         <div aria-live="polite">
           <p id="eventLabel"></p>
@@ -105,8 +105,7 @@
 
     <aside class="panel experiment">
       <h2>L’ultima osservazione</h2>
-      <div class="last-total"><strong id="lastValue">—</strong><span>mm</span></div>
-      <p class="sub">Ogni dato è lo scarto di una misura da un valore di riferimento e può avere entrambi i segni.</p>
+      <div class="last-total"><strong id="lastValue">—</strong><span>m/s</span></div>
       <div class="explain">
         <h3>Ultimi dati raccolti</h3>
         <div class="recent" id="recent"></div>

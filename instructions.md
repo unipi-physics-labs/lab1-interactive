@@ -144,14 +144,14 @@ Il workflow `.github/workflows/publish.yml` resta invariato:
 ## Note sui nuovi laboratori
 
 - M conta le osservazioni: conteggi nella Poissoniana, tempi nell'esponenziale
-  e scarti di misura nella gaussiana.
+  e componenti della velocità molecolare nella gaussiana.
 - Cambiare un parametro del modello azzera i dati. Cambiare l'evento o i bin li conserva.
 - Varianza campionaria, deviazione standard e sua stima per la media usano M−1
   e sono definite solo per M ≥ 2. La media campionaria esiste già con M = 1.
 - Le probabilità sono calcolate dal modello, non stimate con una simulazione
   separata. Le frequenze usano i dati correnti.
 - La Poissoniana usa μ fra 0 e 100; l'esponenziale λ fra 0,05 e 20 s⁻¹.
-  La gaussiana usa μ fra −20 e 20 mm e σ fra 0,1 e 10 mm.
+  La gaussiana usa μ fra −2.000 e 2.000 m/s e σ fra 10 e 1.000 m/s.
   Questi sono limiti dell'interfaccia, non delle distribuzioni.
 - Il campione ha un limite di 100.000 osservazioni. I CSV includono il parametro
   usato e possono contenere tutti i dati, anche quando a schermo se ne mostra

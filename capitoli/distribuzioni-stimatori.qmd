@@ -100,7 +100,7 @@ Osserviamo $M$ valori $x_1,\ldots,x_M$, assunti indipendenti ed estratti dalla
 stessa distribuzione. **$M$ è il numero di osservazioni**, non un parametro
 della distribuzione. Nei laboratori un'osservazione è un conteggio per la
 binomiale e la Poissoniana, una distanza temporale per l'esponenziale
-o uno scarto di misura per la gaussiana.
+o una componente della velocità di una molecola per la gaussiana.
 
 ### Media campionaria {#sec-media-campionaria}
 
@@ -183,7 +183,7 @@ quale cade almeno il 95% della probabilità. Non è l'inverso della densità.
 - [Binomiale](binomiale.qmd): un'osservazione è il numero di successi in una serie.
 - [Poissoniana](poisson.qmd): un'osservazione è il numero di eventi in un'unità di osservazione fissata.
 - [Esponenziale](esponenziale.qmd): un'osservazione è il tempo fra due eventi consecutivi.
-- [Gaussiana](gaussiana.qmd) — un'osservazione è lo scarto di una misura da un valore di riferimento.
+- [Gaussiana](gaussiana.qmd) — un'osservazione è una componente della velocità di una molecola in un gas ideale.
 
 In tutti i casi, confronta i parametri del modello con le stime ottenute dai
 dati e distingui il numero di osservazioni dal loro valore medio.

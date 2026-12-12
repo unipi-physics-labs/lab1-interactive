@@ -26,8 +26,9 @@
   eventi, densità, probabilità, momenti e assenza di memoria. Linea temporale e
   simulazione delle attese residue sono nuove visualizzazioni per il laboratorio.
 - **Gaussiana:** sintesi di densità, standardizzazione e regola del 68–95–99,7
-  dal capitolo sulle distribuzioni. Misure ripetute simulate e confronto
-  interattivo fra probabilità e frequenze.
+  dal capitolo sulle distribuzioni. La simulazione usa una componente della
+  velocità molecolare in un gas ideale classico.
+  [Freie Universität Berlin, Statistical Physics, §3.6.2](https://www.physik.fu-berlin.de/en/einrichtungen/ag/ag-netz/lehre/past-semesters/Scripts/StatisticalPhysicsAndThermodynamics.pdf#page=51)
 
 Non sono state riprodotte immagini del PDF: i nuovi grafici sono generati
 nel browser a partire dai modelli e dai dati simulati.
