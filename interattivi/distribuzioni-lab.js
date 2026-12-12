@@ -1,17 +1,28 @@
-/* Lab1 · interactive Poisson and exponential models. CC BY-SA 4.0. */
+/* Lab1 · interactive distribution models. CC BY-SA 4.0. */
 (function () {
   'use strict';
   const S = window.LabStats;
   const $ = id => document.getElementById(id);
   const text = (id, value) => { $(id).textContent = value; };
-  const discrete = document.body.dataset.model === 'poisson';
+  const model = document.body.dataset.model;
+  const discrete = model === 'poisson';
+  const gaussian = model === 'gaussiana';
+  const exponential = model === 'esponenziale';
+  const variable = discrete ? 'k' : gaussian ? 'x' : 'τ';
+  const unit = discrete ? '' : gaussian ? ' mm' : ' s';
+  const inverseUnit = gaussian ? 'mm⁻¹' : 's⁻¹';
   const MAX_SAMPLES = 100000;
   let parameter = Number($('parameter').value), values = [], timer = null;
+  let sigma = gaussian ? Number($('sigma').value) : null;
   let distribution = [], sample = S.moments([]), selectedGap = 0;
-  let event = {type: discrete ? 'exact' : 'le', a: discrete ? 2 : .5, b: discrete ? 4 : 1};
-  const expectedMean = () => discrete ? parameter : 1 / parameter;
-  const expectedVariance = () => discrete ? parameter : 1 / parameter ** 2;
-  const theoryEvent = () => discrete ? S.poissonEvent(parameter, event.type, event.a, event.b) : S.expEvent(parameter, event.type, event.a, event.b);
+  const eventFromInputs = () => ({type: $('eventType').value, a: Number($('eventA').value), b: Number($('eventB').value)});
+  let event = eventFromInputs();
+  const expectedMean = () => exponential ? 1 / parameter : parameter;
+  const expectedVariance = () => discrete ? parameter : gaussian ? sigma ** 2 : 1 / parameter ** 2;
+  const continuousEvent = (type, a, b) => gaussian ? S.normalEvent(parameter, sigma, type, a, b) : S.expEvent(parameter, type, a, b);
+  const theoryEvent = () => discrete ? S.poissonEvent(parameter, event.type, event.a, event.b) : continuousEvent(event.type, event.a, event.b);
+  const drawSample = () => discrete ? S.poissonSample(parameter) : gaussian ? S.normalSample(parameter, sigma) : S.expSample(parameter);
+  const defaultBinWidth = () => gaussian ? sigma / 4 : 1 / parameter / 5;
   function matches(x) {
     if (event.type === 'exact') return x === event.a;
     if (event.type === 'le') return x <= event.a;
@@ -25,29 +36,32 @@
   function reset() {stop(); values = []; selectedGap = 0; render();}
   function add(n) {
     const count = Math.min(n, MAX_SAMPLES - values.length);
-    for (let i = 0; i < count; i++) values.push(discrete ? S.poissonSample(parameter) : S.expSample(parameter));
+    for (let i = 0; i < count; i++) values.push(drawSample());
     if (values.length >= MAX_SAMPLES) stop();
     render();
   }
-  function setParameter(value) {
-    const lo = discrete ? 0 : .05, hi = discrete ? 100 : 20;
-    if (!Number.isFinite(value)) { $('parameter').value = parameter; return; }
-    const next = Math.round(S.clamp(value, lo, hi) / (discrete ? .1 : .05)) * (discrete ? .1 : .05);
-    $('parameter').value = $('parameterRange').value = Number(next.toFixed(4));
-    if (Math.abs(next - parameter) > 1e-10) {
-      parameter = Number(next.toFixed(4));
-      if (!discrete) $('binWidth').value = Number((1 / parameter / 5).toPrecision(5));
+  function setParameter(id, value) {
+    const field = $(id), previous = id === 'sigma' ? sigma : parameter;
+    if (!Number.isFinite(value)) {field.value = previous; return;}
+    const clamped = S.clamp(value, Number(field.min), Number(field.max));
+    const step = Number(field.step);
+    const next = Number((Math.round(clamped / step) * step).toFixed(4));
+    field.value = $(id + 'Range').value = next;
+    if (next !== previous) {
+      if (id === 'sigma') sigma = next;
+      else parameter = next;
+      if (exponential || id === 'sigma') $('binWidth').value = Number(defaultBinWidth().toPrecision(5));
       reset();
     } else render();
   }
   function readEvent() {
     for (const id of ['eventA', 'eventB']) {
       if ($(id).value === '' || !Number.isFinite(Number($(id).value))) {$(id).value = id === 'eventA' ? event.a : event.b;}
-      let v = S.clamp(Number($(id).value), 0, 1000);
+      let v = S.clamp(Number($(id).value), Number($(id).min), Number($(id).max));
       if (discrete) v = Math.round(v);
       $(id).value = v;
     }
-    event = {type: $('eventType').value, a: Number($('eventA').value), b: Number($('eventB').value)};
+    event = eventFromInputs();
     renderChart(); renderEvent();
   }
   function selectRange(a, b) {
@@ -55,8 +69,9 @@
     $('eventA').value = Number(a.toPrecision(12));
     if (!discrete) $('eventB').value = Number(b.toPrecision(12));
     readEvent();
+    if (!$('readout')) return;
     const hit = values.filter(matches).length;
-    text('readout', discrete ? `k = ${a}: probabilità ${S.prob(theoryEvent())}; conteggi ${hit} su ${values.length}.` : `Intervallo ${S.num(a)}–${S.num(b)} s: probabilità ${S.prob(theoryEvent())}; conteggi ${hit} su ${values.length}.`);
+    text('readout', discrete ? `k = ${a}: probabilità ${S.prob(theoryEvent())}; conteggi ${hit} su ${values.length}.` : `Intervallo da ${S.num(a)} a ${S.num(b)}${unit}: probabilità ${S.prob(theoryEvent())}; conteggi ${hit} su ${values.length}.`);
   }
   function interactiveRect(parent, attrs, label, action) {
     const el = S.svgEl(parent, 'rect', {...attrs, tabindex: 0, role: 'button', 'aria-label': label, style: 'cursor:pointer'});
@@ -83,44 +98,59 @@
     const tail = S.poissonSF(parameter, kmax + 1);
     text('tailNote', `Sono mostrati i conteggi da 0 a ${kmax}; P(k > ${kmax}) = ${S.prob(tail)}. Le probabilità non sono rinormalizzate. Tutti i dati simulati sono inclusi.`);
   }
-  function drawExponential() {
+  function drawContinuous() {
     const svg = $('plot');
-    const maxObserved = values.reduce((a, b) => Math.max(a, b), 0);
-    const limit = Math.max(6 / parameter, maxObserved);
+    const radius = gaussian ? values.reduce((r, x) => Math.max(r, Math.abs(x - parameter)), 4 * sigma) : 0;
+    const span = gaussian ? 2 * radius : values.reduce((max, x) => Math.max(max, x), 6 / parameter);
     let requested = Number($('binWidth').value);
-    if (!(requested >= .001 && requested <= 1000)) {requested = 1 / parameter / 5; $('binWidth').value = requested;}
-    const width = Math.max(requested, limit / 160);
-    const h = S.histogram(values, width, limit);
-    distribution = h.counts.map((count, j) => ({a: j * width, b: (j + 1) * width, p: S.expEvent(parameter, 'between', j * width, (j + 1) * width), count, density: values.length ? count / (values.length * width) : null}));
-    const ymax = S.niceMax(Math.max(parameter, ...distribution.map(d => d.density || 0)) * 1.15);
-    const f = S.axes(svg, {xmax: h.xmax, ymax, xLabel: 'Tempo fra eventi · τ (s)', yLabel: 'Densità (s⁻¹)', rightScale: values.length * width});
-    const density = x => parameter * Math.exp(-parameter * x);
-    let lo = 0, hi = h.xmax;
+    if (!(requested >= .001 && requested <= 1000)) {requested = defaultBinWidth(); $('binWidth').value = requested;}
+    const width = Math.max(requested, span / 160);
+    const halfBins = gaussian ? Math.min(80, Math.ceil(radius / width)) : 0;
+    const xmin = gaussian ? parameter - halfBins * width : 0;
+    const h = S.histogram(values, width, gaussian ? parameter + halfBins * width : span, xmin);
+    distribution = h.counts.map((count, j) => {
+      const a = xmin + j * width, b = xmin + (j + 1) * width;
+      return {a, b, p: continuousEvent('between', a, b), count, density: values.length ? count / (values.length * width) : null};
+    });
+    const density = gaussian ? x => S.normalDensity((x - parameter) / sigma) / sigma : x => parameter * Math.exp(-parameter * x);
+    const peak = density(gaussian ? parameter : 0);
+    const ymax = S.niceMax(Math.max(peak, ...distribution.map(d => d.density || 0)) * 1.15);
+    const f = S.axes(svg, {xmin, xmax: h.xmax, ymax, xLabel: gaussian ? 'Scarto dalla misura di riferimento · x (mm)' : 'Tempo fra eventi · τ (s)', yLabel: `Densità (${inverseUnit})`, rightScale: values.length * width});
+    let lo = xmin, hi = h.xmax;
     if (event.type === 'le') hi = Math.min(hi, event.a);
-    else if (event.type === 'ge') lo = Math.min(hi, event.a);
-    else {lo = Math.min(hi, Math.min(event.a, event.b)); hi = Math.min(hi, Math.max(event.a, event.b));}
+    else if (event.type === 'ge') lo = Math.max(lo, event.a);
+    else {lo = Math.max(lo, Math.min(event.a, event.b)); hi = Math.min(hi, Math.max(event.a, event.b));}
+    const curve = (start, end, steps) => {
+      // Include the peak even when a wide bin makes the plotted range large.
+      const points = Array.from({length: steps + 1}, (_, i) => start + (end - start) * i / steps);
+      if (gaussian) {
+        for (let i = -40; i <= 40; i++) {
+          const x = parameter + i * sigma / 10;
+          if (start < x && x < end) points.push(x);
+        }
+        points.sort((a, b) => a - b);
+      }
+      return points.map(x => `${f.x(x)},${f.y(density(x))}`).join('L');
+    };
     if (hi > lo) {
-      let path = `M${f.x(lo)},${f.bottom}`;
-      for (let i = 0; i <= 120; i++) {const t = lo + (hi - lo) * i / 120; path += `L${f.x(t)},${f.y(density(t))}`;}
-      path += `L${f.x(hi)},${f.bottom}Z`;
+      const path = `M${f.x(lo)},${f.bottom}L${curve(lo, hi, 120)}L${f.x(hi)},${f.bottom}Z`;
       S.svgEl(svg, 'path', {d: path, fill: '#2563c5', opacity: .14});
     }
     for (const d of distribution) {
       const x = f.x(d.a), w = f.x(d.b) - x;
       if (values.length) S.svgEl(svg, 'rect', {x: x + .5, y: f.y(d.density), width: Math.max(.5, w - 1), height: f.bottom - f.y(d.density), fill: '#e7a34e', opacity: .85});
-      interactiveRect(svg, {x, y: f.top, width: w, height: f.bottom - f.top, fill: 'transparent'}, `Da ${S.num(d.a)} a ${S.num(d.b)} secondi; conteggi ${d.count}; probabilità ${S.prob(d.p)}. Seleziona.`, () => selectRange(d.a, d.b));
+      interactiveRect(svg, {x, y: f.top, width: w, height: f.bottom - f.top, fill: 'transparent'}, `Da ${S.num(d.a)} a ${S.num(d.b)}${unit}; conteggi ${d.count}; probabilità ${S.prob(d.p)}. Seleziona.`, () => selectRange(d.a, d.b));
     }
-    let path = '';
-    for (let i = 0; i <= 240; i++) {const t = h.xmax * i / 240; path += `${i ? 'L' : 'M'}${f.x(t)},${f.y(density(t))}`;}
+    const path = 'M' + curve(xmin, h.xmax, 240);
     S.svgEl(svg, 'path', {d: path, stroke: '#2563c5', 'stroke-width': 2.5, fill: 'none', 'pointer-events': 'none'});
-    S.means(svg, f, 1 / parameter, sample.mean, $('showMean').checked, $('showSampleMean').checked, 'τ̄', 'E[τ]');
-    text('binNote', width > requested * (1 + 1e-10) ? `h effettivo = ${S.num(width)} s (massimo 160 intervalli).` : `h = ${S.num(width)} s`);
-    text('tailNote', `La curva prosegue oltre ${S.num(h.xmax)} s: probabilità nella coda = ${S.prob(Math.exp(-parameter * h.xmax))}. Tutti i tempi simulati sono inclusi nell’istogramma, la cui area totale è ${values.length ? '1' : 'non ancora definita'}.`);
+    S.means(svg, f, expectedMean(), sample.mean, $('showMean').checked, $('showSampleMean').checked, gaussian ? 'x̄' : 'τ̄', gaussian ? 'μ' : 'E[τ]');
+    text('binNote', width > requested * (1 + 1e-10) ? `h effettivo = ${S.num(width)}${unit} (massimo 160 intervalli).` : `h = ${S.num(width)}${unit}`);
+    const tail = continuousEvent('ge', h.xmax) + (gaussian ? continuousEvent('le', xmin) : 0);
+    text('tailNote', `Probabilità teorica fuori dal grafico: ${S.prob(tail)}. Tutti i dati simulati sono inclusi nell’istogramma, la cui area totale è ${values.length ? '1' : 'non ancora definita'}.`);
   }
-  function renderChart() {if (discrete) drawPoisson(); else drawExponential(); renderTable();}
+  function renderChart() {if (discrete) drawPoisson(); else drawContinuous(); renderTable();}
   function renderEvent() {
     $('eventBLabel').hidden = event.type !== 'between';
-    const variable = discrete ? 'k' : 'τ', unit = discrete ? '' : ' s';
     let label;
     if (event.type === 'exact') label = `${variable} = ${S.num(event.a)}`;
     else if (event.type === 'le') label = `${variable} ≤ ${S.num(event.a)}${unit}`;
@@ -133,8 +163,8 @@
     text('eventDetail', values.length ? `${hits.toLocaleString('it-IT')} casi su ${values.length.toLocaleString('it-IT')}. Una frequenza nulla non implica una probabilità nulla.` : 'Simula dei dati per confrontare previsione e frequenza.');
   }
   function renderStats() {
-    const units = discrete ? '' : ' s', varianceUnits = discrete ? '' : ' s²';
-    text('statM', values.length.toLocaleString('it-IT')); text('obsM', discrete ? 'conteggi raccolti' : 'intervalli completi');
+    const units = unit, varianceUnits = unit ? unit + '²' : '';
+    text('statM', values.length.toLocaleString('it-IT')); text('obsM', discrete ? 'conteggi raccolti' : gaussian ? 'scarti misurati' : 'intervalli completi');
     text('statMean', S.fmt(expectedMean()) + units); text('obsMean', 'Stima: ' + S.fmt(sample.mean) + (sample.mean === null ? '' : units));
     text('statVariance', S.fmt(expectedVariance()) + varianceUnits); text('obsVariance', 'Stima: ' + S.fmt(sample.variance) + (sample.variance === null ? '' : varianceUnits));
     text('statSd', S.fmt(Math.sqrt(expectedVariance())) + units); text('obsSd', 'Stima: ' + S.fmt(sample.sd) + (sample.sd === null ? '' : units));
@@ -143,13 +173,13 @@
   function renderLatest() {
     const latest = values.length ? values[values.length - 1] : null;
     text('lastValue', discrete ? (latest === null ? '—' : latest) : S.fmt(latest));
-    $('dots').replaceChildren(); $('dots').hidden = !discrete;
+    if ($('dots')) {$('dots').replaceChildren(); $('dots').hidden = !discrete;}
     if (discrete && latest !== null) {
       for (let i = 0; i < Math.min(80, latest); i++) {const dot = document.createElement('span'); dot.className = 'count-dot'; $('dots').appendChild(dot);}
       if (latest > 80) {const extra = document.createElement('span'); extra.textContent = `+${latest - 80}`; $('dots').appendChild(extra);}
     }
     $('recent').replaceChildren();
-    for (const x of values.slice(-12)) {const chip = document.createElement('span'); chip.textContent = discrete ? x : S.fmt(x) + ' s'; $('recent').appendChild(chip);}
+    for (const x of values.slice(-12)) {const chip = document.createElement('span'); chip.textContent = discrete ? x : S.fmt(x) + unit; $('recent').appendChild(chip);}
     text('recentNote', values.length ? `Ultime ${Math.min(12, values.length)} osservazioni, in ordine di generazione. Le statistiche usano l’intero campione.` : 'Il campione è ancora vuoto.');
   }
   function renderTimeline() {
@@ -183,7 +213,7 @@
     return sorted.length ? (sorted.length - lo) / sorted.length : null;
   }
   function renderMemory() {
-    if (discrete || !$('memoryPanel').open) return;
+    if (!$('memoryPanel').open) return;
     const age = Number($('age').value), future = Number($('future').value);
     const rest = S.residual(values, age), moments = S.moments(rest);
     const hits = rest.filter(x => x > future).length;
@@ -206,7 +236,7 @@
   }
   function renderTable() {
     if (!$('dataPanel').open) return;
-    const labels = discrete ? ['k', 'Probabilità teorica', 'Conteggi', 'Frequenza relativa'] : ['Intervallo (s)', 'Probabilità teorica nell’intervallo', 'Conteggi', 'Densità osservata (s⁻¹)'];
+    const labels = discrete ? ['k', 'Probabilità teorica', 'Conteggi', 'Frequenza relativa'] : [`Intervallo (${unit.trim()})`, 'Probabilità teorica nell’intervallo', 'Conteggi', `Densità osservata (${inverseUnit})`];
     $('tableHead').replaceChildren(); $('tableBody').replaceChildren();
     const head = document.createElement('tr'); for (const label of labels) {const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; head.appendChild(th);} $('tableHead').appendChild(head);
     text('tableCaption', discrete ? 'Valori rappresentati nel grafico; la coda teorica è indicata sotto il grafico.' : 'Intervalli chiusi a sinistra e aperti a destra; l’ultimo include l’estremo destro. Tutti i dati simulati sono inclusi.');
@@ -222,15 +252,21 @@
     document.querySelectorAll('[data-add]').forEach(button => {button.disabled = full;});
     $('auto').disabled = full; $('exportSamples').disabled = !values.length;
     text('status', full ? 'Raggiunto il limite di 100.000 osservazioni. Puoi esportare il campione o azzerarlo.' : values.length ? `M = ${values.length.toLocaleString('it-IT')} osservazioni indipendenti${timer === null ? '.' : ' · simulazione automatica in corso.'}` : 'Nessun dato simulato: il grafico mostra la previsione teorica.');
-    text('modelContext', discrete ? `Media e varianza teoriche: ${S.num(parameter)}. Deviazione standard: ${S.fmt(Math.sqrt(parameter))}.` : `Attesa media teorica: 1/λ = ${S.fmt(1 / parameter)} s.`);
+    if (!gaussian) text('modelContext', discrete ? `Media e varianza teoriche: ${S.num(parameter)}. Deviazione standard: ${S.fmt(Math.sqrt(parameter))}.` : `Attesa media teorica: 1/λ = ${S.fmt(1 / parameter)} s.`);
     document.querySelectorAll('[data-preset]').forEach(button => button.setAttribute('aria-pressed', String(Math.abs(Number(button.dataset.preset) - parameter) < 1e-10)));
     renderChart(); renderEvent(); renderStats(); renderLatest();
-    if (!discrete) {renderTimeline(); renderMemory();}
+    if (exponential) {renderTimeline(); renderMemory();}
   }
   document.querySelectorAll('[data-add]').forEach(button => button.addEventListener('click', () => add(Number(button.dataset.add))));
-  document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => setParameter(Number(button.dataset.preset))));
-  $('parameter').addEventListener('change', () => setParameter($('parameter').value === '' ? NaN : Number($('parameter').value)));
-  $('parameterRange').addEventListener('input', () => setParameter(Number($('parameterRange').value)));
+  document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => setParameter('parameter', Number(button.dataset.preset))));
+  for (const id of gaussian ? ['parameter', 'sigma'] : ['parameter']) {
+    $(id).addEventListener('change', () => setParameter(id, $(id).valueAsNumber));
+    $(id + 'Range').addEventListener('input', () => setParameter(id, $(id + 'Range').valueAsNumber));
+  }
+  document.querySelectorAll('[data-sigma-band]').forEach(button => button.addEventListener('click', () => {
+    const halfWidth = Number(button.dataset.sigmaBand) * sigma;
+    selectRange(parameter - halfWidth, parameter + halfWidth);
+  }));
   $('reset').addEventListener('click', reset);
   $('auto').addEventListener('click', () => {
     if (timer !== null) stop();
@@ -242,18 +278,26 @@
   for (const id of ['eventType', 'eventA', 'eventB']) $(id).addEventListener('change', readEvent);
   for (const id of ['showMean', 'showSampleMean']) $(id).addEventListener('change', renderChart);
   $('dataPanel').addEventListener('toggle', renderTable);
-  if (!discrete) {
-    $('binWidth').addEventListener('change', renderChart);
+  if (!discrete) $('binWidth').addEventListener('change', renderChart);
+  if (exponential) {
     $('memoryPanel').addEventListener('toggle', renderMemory);
     for (const id of ['age', 'future']) $(id).addEventListener('change', () => {let value = Number($(id).value); if (!Number.isFinite(value)) value = 0; $(id).value = S.clamp(value, 0, 1000); renderMemory();});
   }
   $('exportSamples').addEventListener('click', () => {
-    const rows = [['osservazione', discrete ? 'mu' : 'lambda_per_s', discrete ? 'k' : 'tau_s'], ...values.map((v, i) => [i + 1, parameter, v])];
-    S.csv(discrete ? 'poisson-campione.csv' : 'esponenziale-campione.csv', rows);
+    const headers = gaussian ? ['mu_mm', 'sigma_mm', 'x_mm'] : discrete ? ['mu', 'k'] : ['lambda_per_s', 'tau_s'];
+    const parameters = gaussian ? [parameter, sigma] : [parameter];
+    S.csv(model + '-campione.csv', [['osservazione', ...headers], ...values.map((v, i) => [i + 1, ...parameters, v])]);
   });
   $('exportDistribution').addEventListener('click', () => {
-    const rows = discrete ? [['mu', 'M', 'k', 'probabilita', 'conteggi', 'frequenza'], ...distribution.map(d => [parameter, values.length, d.k, d.p, d.count, d.frequency ?? ''])] : [['lambda_per_s', 'M', 'a_s', 'b_s', 'probabilita_intervallo', 'conteggi', 'densita_per_s'], ...distribution.map(d => [parameter, values.length, d.a, d.b, d.p, d.count, d.density ?? ''])];
-    S.csv(discrete ? 'poisson-distribuzione.csv' : 'esponenziale-distribuzione.csv', rows);
+    if (discrete) {
+      S.csv('poisson-distribuzione.csv', [['mu', 'M', 'k', 'probabilita', 'conteggi', 'frequenza'],
+        ...distribution.map(d => [parameter, values.length, d.k, d.p, d.count, d.frequency ?? ''])]);
+      return;
+    }
+    const parameters = gaussian ? [parameter, sigma] : [parameter];
+    const headers = gaussian ? ['mu_mm', 'sigma_mm', 'M', 'a_mm', 'b_mm', 'probabilita_intervallo', 'conteggi', 'densita_per_mm']
+      : ['lambda_per_s', 'M', 'a_s', 'b_s', 'probabilita_intervallo', 'conteggi', 'densita_per_s'];
+    S.csv(model + '-distribuzione.csv', [headers, ...distribution.map(d => [...parameters, values.length, d.a, d.b, d.p, d.count, d.density ?? ''])]);
   });
   render(); S.embed();
 })();

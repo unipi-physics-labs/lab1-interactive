@@ -25,6 +25,9 @@
 - **Esponenziale:** collegamento μ = λΔt, derivazione dalla probabilità di zero
   eventi, densità, probabilità, momenti e assenza di memoria. Linea temporale e
   simulazione delle attese residue sono nuove visualizzazioni per il laboratorio.
+- **Gaussiana:** sintesi di densità, standardizzazione e regola del 68–95–99,7
+  dal capitolo sulle distribuzioni. Misure ripetute simulate e confronto
+  interattivo fra probabilità e frequenze.
 
 Non sono state riprodotte immagini del PDF: i nuovi grafici sono generati
 nel browser a partire dai modelli e dai dati simulati.
@@ -36,8 +39,9 @@ progetto, che cita le dispense *statnotes*, versione 6.2.7, §§5.1–5.2,
 pp. 109–114. La figura `immagini/binomiale_confronto.png` appartiene alla
 precedente versione del progetto.
 
-I nuovi laboratori `interattivi/poisson_lab1.html` ed
-`interattivi/esponenziale_lab1.html` condividono stile e funzioni JavaScript.
+I laboratori `interattivi/poisson_lab1.html`,
+`interattivi/esponenziale_lab1.html` e `interattivi/gaussiana_lab1.html`
+condividono stile e funzioni JavaScript.
 Il parametro `?embed=1` evita di ripetere l'introduzione quando la simulazione
 è incorporata nel capitolo e attiva l'adattamento dell'altezza della cornice.
 Aprendo i file senza questo parametro si vede la pagina completa.

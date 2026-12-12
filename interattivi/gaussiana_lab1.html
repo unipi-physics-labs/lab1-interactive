@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gaussiana · Laboratorio Lab1</title>
+  <link rel="stylesheet" href="lab-distribuzioni.css">
+  <script defer src="lab-statistiche.js"></script>
+  <script defer src="distribuzioni-lab.js"></script>
+</head>
+<body data-model="gaussiana">
+<main>
+  <header>
+    <div class="masthead"><span class="tag">Lab1 · Probabilità e statistica</span><span>Laboratorio interattivo</span></div>
+    <h1>Gaussiana: simulare misure ripetute</h1>
+    <p>Varia la media e la dispersione degli scarti da una misura di riferimento. Confronta la densità teorica con l’istogramma dei dati simulati.</p>
+  </header>
+  <noscript><p class="error">Per usare la simulazione occorre abilitare JavaScript.</p></noscript>
+
+  <section class="panel controls" aria-label="Parametri del modello">
+    <div>
+      <div class="control-head">
+        <label for="parameter">Media μ (mm)</label>
+        <input class="number-field" id="parameter" type="number" min="-20" max="20" step="0.1" value="0">
+      </div>
+      <input id="parameterRange" aria-label="Media μ (mm), cursore" type="range" min="-20" max="20" step="0.1" value="0">
+      <div class="bounds"><span>−20</span><span>20</span></div>
+      <p class="control-help">μ sposta il centro della distribuzione.</p>
+    </div>
+    <div>
+      <div class="control-head">
+        <label for="sigma">Deviazione standard σ (mm)</label>
+        <input class="number-field" id="sigma" type="number" min="0.1" max="10" step="0.1" value="1">
+      </div>
+      <input id="sigmaRange" aria-label="Deviazione standard σ (mm), cursore" type="range" min="0.1" max="10" step="0.1" value="1">
+      <div class="bounds"><span>0,1</span><span>10</span></div>
+      <p class="control-help">σ regola la larghezza della distribuzione.</p>
+    </div>
+  </section>
+  <p class="context-message">Cambiando μ o σ inizi un nuovo campione.</p>
+
+  <div class="actions">
+    <button class="primary" data-add="1">Simula 1 misura</button>
+    <button data-add="100">+100</button>
+    <button data-add="1000">+1.000</button>
+    <button data-add="10000">+10.000</button>
+    <button id="auto" aria-pressed="false">▶ Automatico</button>
+    <button id="reset" class="reset">Azzera i dati</button>
+  </div>
+  <p class="run-note" id="status" role="status">Nessuna osservazione simulata.</p>
+
+  <div class="workspace">
+    <section class="panel chart-panel" aria-labelledby="chartTitle">
+      <h2 id="chartTitle">Distribuzione degli scarti</h2>
+      <p class="sub">L’area azzurra sotto la curva rappresenta la probabilità dell’evento selezionato. L’area di ogni barra è la frequenza relativa nel suo intervallo.</p>
+      <div class="legend">
+        <span><i class="key"></i>Densità teorica</span>
+        <span><i class="key emp"></i>Dati simulati</span>
+        <label><input type="checkbox" id="showMean" checked><i class="key mean"></i>Media teorica</label>
+        <label class="sample-mean"><input type="checkbox" id="showSampleMean" checked><i class="key sample"></i>Media campionaria</label>
+      </div>
+      <div class="bin-control">
+        <label for="binWidth">Larghezza degli intervalli h (mm)</label>
+        <input id="binWidth" class="number-field" type="number" min="0.001" max="1000" step="any" value="0.25">
+        <span id="binNote"></span>
+      </div>
+      <p class="axis-info">Scala destra per l’istogramma. Conteggi per intervallo = densità × M × h.</p>
+      <div class="plot-scroll">
+        <svg class="chart" viewBox="0 0 760 430" aria-labelledby="plotTitle plotDesc">
+          <title id="plotTitle">Densità gaussiana e istogramma degli scarti simulati</title>
+          <desc id="plotDesc">Densità a sinistra e conteggi a destra. Seleziona un intervallo nel grafico o usa i controlli dell’evento qui sotto.</desc>
+          <g id="plot"></g>
+        </svg>
+      </div>
+      <p class="sub" id="tailNote"></p>
+      <div class="event-box">
+        <h3>La probabilità di un evento</h3>
+        <div class="presets" role="group" aria-label="Intervalli centrati sulla media">
+          <span>Attorno alla media</span>
+          <button type="button" data-sigma-band="1">μ ± σ</button>
+          <button type="button" data-sigma-band="2">μ ± 2σ</button>
+          <button type="button" data-sigma-band="3">μ ± 3σ</button>
+        </div>
+        <div class="event-fields">
+          <label for="eventType">Evento
+            <select id="eventType">
+              <option value="le">Al massimo x ≤ a</option>
+              <option value="ge">Almeno x ≥ a</option>
+              <option value="between" selected>Tra a e b</option>
+            </select>
+          </label>
+          <label for="eventA">a (mm)<input id="eventA" type="number" min="-1000" max="1000" step="any" value="-1"></label>
+          <label id="eventBLabel" for="eventB">b (mm)<input id="eventB" type="number" min="-1000" max="1000" step="any" value="1"></label>
+        </div>
+        <div aria-live="polite">
+          <p id="eventLabel"></p>
+          <div class="prob-results">
+            <div><small>Probabilità teorica</small><strong id="eventTheory">—</strong></div>
+            <div><small>Frequenza osservata</small><strong id="eventObserved" class="experimental">—</strong></div>
+          </div>
+          <p id="eventDetail"></p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel experiment">
+      <h2>L’ultima osservazione</h2>
+      <div class="last-total"><strong id="lastValue">—</strong><span>mm</span></div>
+      <p class="sub">Ogni dato è lo scarto di una misura da un valore di riferimento e può avere entrambi i segni.</p>
+      <div class="explain">
+        <h3>Ultimi dati raccolti</h3>
+        <div class="recent" id="recent"></div>
+        <p id="recentNote">Il campione è ancora vuoto.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="stats five" aria-label="Proprietà teoriche e stime campionarie">
+    <article class="panel stat"><h3>Osservazioni · M</h3><strong id="statM">—</strong><span class="obs" id="obsM">—</span><span class="caption">Dimensione del campione</span></article>
+    <article class="panel stat"><h3>Media · μ</h3><strong id="statMean">—</strong><span class="obs" id="obsMean">—</span><span class="caption">Campione x̄</span></article>
+    <article class="panel stat"><h3>Varianza · σ²</h3><strong id="statVariance">—</strong><span class="obs" id="obsVariance">—</span><span class="caption">Campione s² (M ≥ 2)</span></article>
+    <article class="panel stat"><h3>Dev. standard · σ</h3><strong id="statSd">—</strong><span class="obs" id="obsSd">—</span><span class="caption">Campione s (M ≥ 2)</span></article>
+    <article class="panel stat"><h3>Dev. standard della media</h3><strong id="statSe">—</strong><span class="obs" id="obsSe">—</span><span class="caption">σ/√M · Stima s/√M (M ≥ 2)</span></article>
+  </section>
+
+  <details class="panel data" id="dataPanel">
+    <summary>Tabella ed esportazione dei dati</summary>
+    <div class="data-actions">
+      <p>CSV con separatore virgola e punto decimale.</p>
+      <div class="step-controls">
+        <button id="exportDistribution">Scarica la distribuzione</button>
+        <button id="exportSamples" disabled>Scarica il campione</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><caption id="tableCaption"></caption><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table>
+    </div>
+  </details>
+  <p class="source-note">Modello, esempi e attività nel <a href="../capitoli/gaussiana.html" target="_blank" rel="noopener">capitolo sulla distribuzione gaussiana</a>.</p>
+  <footer><span>Lab1 · Laboratorio interattivo</span><span>CC BY-SA 4.0</span></footer>
+</main>
+</body>
+</html>

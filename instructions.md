@@ -1,6 +1,6 @@
 # Lavorare sul laboratorio Lab1
 
-Il progetto genera un libro **solo HTML**, con tre laboratori interattivi.
+Il progetto genera un libro **solo HTML**, con quattro laboratori interattivi.
 Quarto trasforma i file `.qmd` nei capitoli del sito. La cartella `_book/`
 contiene il risultato e viene ricreata durante la generazione.
 
@@ -14,11 +14,12 @@ contiene il risultato e viene ricreata durante la generazione.
 | `capitoli/binomiale.qmd` | Teoria e attività sulla binomiale |
 | `capitoli/poisson.qmd` | Teoria e attività sulla Poissoniana |
 | `capitoli/esponenziale.qmd` | Teoria e attività sull'esponenziale |
+| `capitoli/gaussiana.qmd` | Teoria e attività sulla gaussiana |
 | `interattivi/binomiale_lab1.html` | Laboratorio binomiale esistente, autonomo |
-| `interattivi/poisson_lab1.html`, `interattivi/esponenziale_lab1.html` | Struttura dei due nuovi laboratori |
-| `interattivi/distribuzioni-lab.js` | Interazioni e grafici dei due nuovi laboratori |
+| `interattivi/poisson_lab1.html`, `interattivi/esponenziale_lab1.html`, `interattivi/gaussiana_lab1.html` | Struttura dei laboratori con codice condiviso |
+| `interattivi/distribuzioni-lab.js` | Interazioni e grafici dei laboratori con codice condiviso |
 | `interattivi/lab-statistiche.js` | Calcoli numerici e funzioni grafiche comuni |
-| `interattivi/lab-distribuzioni.css` | Aspetto dei due nuovi laboratori |
+| `interattivi/lab-distribuzioni.css` | Aspetto dei laboratori con codice condiviso |
 | `assets/stile.css` | Aspetto dei capitoli |
 | `assets/frame-resize.html` | Altezza automatica delle simulazioni incorporate |
 | `FONTI.md` | Fonti, attribuzione e licenza |
@@ -142,19 +143,21 @@ Il workflow `.github/workflows/publish.yml` resta invariato:
 
 ## Note sui nuovi laboratori
 
-- M conta le osservazioni: conteggi nella Poissoniana, tempi nell'esponenziale.
-- Cambiare μ o λ azzera i dati; cambiare l'evento richiesto o i bin li conserva.
+- M conta le osservazioni: conteggi nella Poissoniana, tempi nell'esponenziale
+  e scarti di misura nella gaussiana.
+- Cambiare un parametro del modello azzera i dati. Cambiare l'evento o i bin li conserva.
 - Varianza campionaria, deviazione standard e sua stima per la media usano M−1
   e sono definite solo per M ≥ 2. La media campionaria esiste già con M = 1.
 - Le probabilità sono calcolate dal modello, non stimate con una simulazione
   separata. Le frequenze usano i dati correnti.
 - La Poissoniana usa μ fra 0 e 100; l'esponenziale λ fra 0,05 e 20 s⁻¹.
+  La gaussiana usa μ fra −20 e 20 mm e σ fra 0,1 e 10 mm.
   Questi sono limiti dell'interfaccia, non delle distribuzioni.
 - Il campione ha un limite di 100.000 osservazioni. I CSV includono il parametro
   usato e possono contenere tutti i dati, anche quando a schermo se ne mostra
   soltanto una parte.
-- Il grafico Poissoniano non rinormalizza la coda omessa. L'istogramma
-  esponenziale include tutti i tempi simulati e normalizza le aree.
+- Il grafico Poissoniano non rinormalizza la coda omessa. Gli istogrammi
+  esponenziale e gaussiano includono tutti i dati e normalizzano le aree.
 - L'esplorazione dell'assenza di memoria seleziona τ > s e studia τ − s;
   i tempi lunghi non vengono scartati durante la generazione.
 

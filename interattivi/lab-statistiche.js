@@ -55,11 +55,46 @@
     const lo = Math.min(a, b), hi = Math.max(a, b);
     return Math.exp(-rate * lo) * (-Math.expm1(-rate * (hi - lo)));
   }
-  function histogram(values, width, xmax) {
-    const n = Math.max(1, Math.ceil(xmax / width));
+  function normalDensity(z) {
+    return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  }
+  function normalSample(mu, sigma, random = Math.random) {
+    const radius = Math.sqrt(-2 * Math.log1p(-random()));
+    return mu + sigma * radius * Math.cos(2 * Math.PI * random());
+  }
+  function normalArea(a, b) {
+    // Five-point Gauss–Legendre quadrature on subintervals at most 0.5 wide.
+    // Beyond ±39 the standard normal tail is below floating-point range.
+    a = Math.max(a, -39);
+    b = Math.min(b, 39);
+    if (b <= a) return 0;
+    const steps = Math.ceil(2 * (b - a));
+    const halfWidth = (b - a) / (2 * steps);
+    let total = 0;
+    for (let i = 0; i < steps; i++) {
+      const center = a + (2 * i + 1) * halfWidth;
+      const inner = 0.5384693101056831 * halfWidth;
+      const outer = 0.9061798459386640 * halfWidth;
+      total += 0.5688888888888889 * normalDensity(center)
+        + 0.4786286704993665 * (normalDensity(center - inner) + normalDensity(center + inner))
+        + 0.2369268850561891 * (normalDensity(center - outer) + normalDensity(center + outer));
+    }
+    return clamp(halfWidth * total, 0, 1);
+  }
+  function normalEvent(mu, sigma, type, a, b) {
+    const z = (a - mu) / sigma;
+    if (type !== 'between') {
+      const tail = normalArea(Math.abs(z), 39);
+      return (type === 'le' ? z <= 0 : z >= 0) ? tail : 1 - tail;
+    }
+    const other = (b - mu) / sigma;
+    return normalArea(Math.min(z, other), Math.max(z, other));
+  }
+  function histogram(values, width, xmax, xmin = 0) {
+    const n = Math.max(1, Math.ceil((xmax - xmin) / width - 1e-10));
     const counts = Array(n).fill(0);
-    for (const v of values) counts[Math.min(n - 1, Math.floor(v / width))]++;
-    return {counts, width, xmax: n * width};
+    for (const v of values) counts[clamp(Math.floor((v - xmin) / width), 0, n - 1)]++;
+    return {counts, width, xmax: xmin + n * width};
   }
   function residual(values, age) {return values.filter(x => x > age).map(x => x - age);}
   const fmt = (v, digits = 3) => v === null || !Number.isFinite(v) ? '—' : v.toLocaleString('it-IT', {maximumFractionDigits: digits, minimumFractionDigits: digits});
@@ -80,10 +115,10 @@
     parent.appendChild(el); return el;
   }
   function axes(svg, options) {
-    const {xmax, ymax, xLabel, yLabel, rightScale = 0, percent = false, discrete = false} = options;
+    const {xmin = 0, xmax, ymax, xLabel, yLabel, rightScale = 0, percent = false, discrete = false} = options;
     svg.replaceChildren();
     const f = {left: 76, right: 668, top: 82, bottom: 340};
-    f.x = v => f.left + (discrete ? (v + .5) / (xmax + 1) : v / xmax) * (f.right - f.left);
+    f.x = v => f.left + (discrete ? (v + .5) / (xmax + 1) : (v - xmin) / (xmax - xmin)) * (f.right - f.left);
     f.y = v => f.bottom - v / ymax * (f.bottom - f.top);
     svgEl(svg, 'text', {x: f.left, y: 19, fill: '#5d7084', 'font-size': 13}, yLabel);
     if (rightScale) svgEl(svg, 'text', {x: f.right, y: 19, fill: '#a85809', 'text-anchor': 'end', 'font-size': 13}, 'Conteggi');
@@ -92,8 +127,9 @@
       svgEl(svg, 'line', {x1: f.left, x2: f.right, y1: y, y2: y, stroke: '#dbe3ed'});
       svgEl(svg, 'text', {x: f.left - 9, y: y + 5, 'text-anchor': 'end', fill: '#5d7084', 'font-size': 13}, percent ? num(v * 100) + '%' : num(v));
     }
-    const dx = discrete ? Math.max(1, Math.ceil(xmax / 8)) : niceStep(xmax / 6);
-    for (let v = 0; v <= xmax + dx * 1e-8; v += dx) {
+    const dx = discrete ? Math.max(1, Math.ceil(xmax / 8)) : niceStep((xmax - xmin) / 6);
+    for (let tick = Math.ceil(xmin / dx); tick <= xmax / dx + 1e-8; tick++) {
+      const v = tick * dx;
       const x = f.x(v);
       svgEl(svg, 'line', {x1: x, x2: x, y1: f.bottom, y2: f.bottom + 5, stroke: '#5d7084'});
       svgEl(svg, 'text', {x, y: f.bottom + 24, 'text-anchor': 'middle', fill: '#5d7084', 'font-size': 13}, num(v));
@@ -138,7 +174,7 @@
     new ResizeObserver(report).observe(document.body);
     addEventListener('load', report); report();
   }
-  const api = {clamp, sum, moments, poissonP, poissonCDF, poissonSF, poissonEvent, poissonSample, expSample, expEvent, histogram, residual, fmt, num, pct, prob, niceStep, niceMax, svgEl, axes, means, csv, embed};
+  const api = {clamp, sum, moments, poissonP, poissonCDF, poissonSF, poissonEvent, poissonSample, expSample, expEvent, normalDensity, normalSample, normalEvent, histogram, residual, fmt, num, pct, prob, niceStep, niceMax, svgEl, axes, means, csv, embed};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LabStats = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

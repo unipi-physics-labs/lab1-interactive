@@ -91,7 +91,7 @@ La media non coincide necessariamente con il valore più probabile.
 Queste quantità sono finite quando le somme o gli integrali corrispondenti
 convergono; per la media richiediamo $E[|x|]<\infty$ e per la varianza
 $E[x^2]<\infty$. Non tutte le distribuzioni hanno media e varianza finite.
-I modelli binomiale, di Poisson ed esponenziale trattati qui le hanno.
+I modelli binomiale, di Poisson, esponenziale e gaussiano trattati qui le hanno.
 :::
 
 ## Dal campione alle stime {#sec-stimatori}
@@ -99,7 +99,8 @@ I modelli binomiale, di Poisson ed esponenziale trattati qui le hanno.
 Osserviamo $M$ valori $x_1,\ldots,x_M$, assunti indipendenti ed estratti dalla
 stessa distribuzione. **$M$ è il numero di osservazioni**, non un parametro
 della distribuzione. Nei laboratori un'osservazione è un conteggio per la
-binomiale e la Poissoniana, oppure una distanza temporale per l'esponenziale.
+binomiale e la Poissoniana, una distanza temporale per l'esponenziale
+o uno scarto di misura per la gaussiana.
 
 ### Media campionaria {#sec-media-campionaria}
 
@@ -182,6 +183,7 @@ quale cade almeno il 95% della probabilità. Non è l'inverso della densità.
 - [Binomiale](binomiale.qmd): un'osservazione è il numero di successi in una serie.
 - [Poissoniana](poisson.qmd): un'osservazione è il numero di eventi in un'unità di osservazione fissata.
 - [Esponenziale](esponenziale.qmd): un'osservazione è il tempo fra due eventi consecutivi.
+- [Gaussiana](gaussiana.qmd) — un'osservazione è lo scarto di una misura da un valore di riferimento.
 
 In tutti i casi, confronta i parametri del modello con le stime ottenute dai
 dati e distingui il numero di osservazioni dal loro valore medio.

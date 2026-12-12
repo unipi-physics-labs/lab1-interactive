@@ -17,6 +17,7 @@ book:
     - capitoli/binomiale.qmd
     - capitoli/poisson.qmd
     - capitoli/esponenziale.qmd
+    - capitoli/gaussiana.qmd
   sidebar:
     style: docked
     search: true

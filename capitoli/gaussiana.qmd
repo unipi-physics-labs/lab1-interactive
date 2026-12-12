@@ -1,0 +1,97 @@
+# La distribuzione gaussiana {#sec-gaussiana}
+
+Ripetiamo la misura di una lunghezza e sottraiamo un valore di riferimento.
+Ogni osservazione è uno **scarto** $x$, che può essere positivo o negativo.
+Quando molti piccoli contributi indipendenti concorrono allo scarto, una
+gaussiana può descriverne la distribuzione. Nel laboratorio assumiamo che
+gli scarti siano indipendenti e seguano tutti lo stesso modello.
+
+## Centro e dispersione
+
+La distribuzione gaussiana, o normale, ha densità
+
+$$
+p(x;\mu,\sigma)=\frac{1}{\sigma\sqrt{2\pi}}\,
+\exp\!\left[-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2\right],
+\qquad -\infty<x<+\infty,\quad \sigma>0.
+$$ {#eq-gaussiana}
+
+La media $\mu$ determina il centro e la deviazione standard $\sigma$
+determina la larghezza. La varianza è $\sigma^2$. Aumentando $\sigma$,
+la curva si allarga e il suo massimo si abbassa: l'area totale rimane 1.
+Se $x$ è espresso in millimetri, anche $\mu$ e $\sigma$ si misurano in
+millimetri e la densità in $\mathrm{mm}^{-1}$.
+
+## Standardizzazione e probabilità
+
+Standardizzando $x$ si ottiene una gaussiana con media 0 e deviazione
+standard 1,
+
+$$
+z=\frac{x-\mu}{\sigma}.
+$$
+
+Se $\Phi(z)$ è la [cumulativa](distribuzioni-stimatori.qmd#sec-cumulativa)
+della gaussiana standard, la probabilità fra due soglie $a\leq b$ è
+
+$$
+P(a\leq x\leq b)=
+\Phi\!\left(\frac{b-\mu}{\sigma}\right)-
+\Phi\!\left(\frac{a-\mu}{\sigma}\right).
+$$
+
+Per esempio, con $\mu=1\,\mathrm{mm}$ e $\sigma=2\,\mathrm{mm}$,
+le soglie $-1$ e $3\,\mathrm{mm}$ corrispondono a $z=-1$ e $z=1$.
+La probabilità fra le due soglie è circa il 68,27%.
+
+::: {.callout-note title="La regola del 68–95–99,7" icon=false}
+La probabilità che uno scarto cada entro $k$ deviazioni standard dalla
+media dipende solo da $k$.
+
+| Intervallo | Probabilità |
+|:--|--:|
+| $\mu\pm\sigma$ | 68,27% |
+| $\mu\pm2\sigma$ | 95,45% |
+| $\mu\pm3\sigma$ | 99,73% |
+
+:::
+
+## Dalle singole misure alla media
+
+Per $M$ misure indipendenti, la media campionaria $\bar{x}$ ha media $\mu$
+e deviazione standard $\sigma/\sqrt{M}$. La deviazione standard $s$ del
+campione stima la dispersione delle singole misure, mentre $s/\sqrt{M}$
+stima quella della media. Per le definizioni, vedi
+[Dal campione alle stime](distribuzioni-stimatori.qmd#sec-stimatori).
+
+## Prova tu {#sec-attivita-gaussiana}
+
+1. **Sposta il centro.** Con $\sigma=1\,\mathrm{mm}$ passa da $\mu=0$ a
+   $\mu=2\,\mathrm{mm}$. Come cambia $P(x\leq 0)$?
+2. **Confronta intervalli fissi e intervalli in unità di $\sigma$.** Imposta
+   $\mu=0$, seleziona $\mu\pm\sigma$ e poi raddoppia $\sigma$. Osserva la
+   probabilità con gli stessi estremi e poi seleziona di nuovo
+   $\mu\pm\sigma$ per aggiornare gli estremi.
+3. **Confronta teoria e simulazione.** Seleziona in successione
+   $\mu\pm\sigma$, $\mu\pm2\sigma$ e $\mu\pm3\sigma$. Confronta le frequenze
+   con le probabilità dopo 100 misure e dopo averne aggiunte altre 10.000.
+   Osserva anche come cambia la stima $s/\sqrt{M}$.
+
+[Apri il laboratorio sulla gaussiana in una nuova scheda](../interattivi/gaussiana_lab1.html){target="_blank" rel="noopener" .lab-open}
+```{=html}
+<iframe id="gaussiana-frame" class="lab-frame"
+  src="../interattivi/gaussiana_lab1.html?embed=1"
+  title="Laboratorio sulla distribuzione gaussiana e sulle misure ripetute"
+  loading="lazy" sandbox="allow-scripts allow-downloads"
+  style="width:100%;height:1600px;border:0;" allowfullscreen></iframe>
+```
+
+::: {.callout-tip title="Confronta le tue risposte" collapse=true icon=false}
+Spostando $\mu$ da 0 a $2\,\mathrm{mm}$, la soglia zero passa dal centro
+a due deviazioni standard sotto la media. La probabilità scende dal 50%
+a circa il 2,28%. Raddoppiando $\sigma$ con $\mu=0$, la probabilità nel
+vecchio intervallo scende a circa il 38,29%. Il nuovo intervallo
+$\mu\pm\sigma$ racchiude di nuovo il 68,27%. Con più dati le frequenze
+tendono a fluttuare meno e la stima della deviazione standard della media
+si riduce tipicamente come $1/\sqrt{M}$.
+:::
