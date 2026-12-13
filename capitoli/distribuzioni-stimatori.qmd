@@ -71,7 +71,7 @@ La **media**, o valore di aspettazione, è una media dei risultati possibili
 pesata con le loro probabilità. La **varianza** misura lo scarto quadratico
 medio rispetto alla media.
 
-| | Variabile discreta | Variabile continua con densità |
+| | Variabile discreta | Variabile continua |
 |:--|:--|:--|
 | Media | $\mu=E[x]=\sum_j x_jP_j$ | $\mu=E[x]=\int_{-\infty}^{+\infty}xp(x)\,dx$ |
 | Varianza | $\sigma^2=\sum_j(x_j-\mu)^2P_j$ | $\sigma^2=\int_{-\infty}^{+\infty}(x-\mu)^2p(x)\,dx$ |

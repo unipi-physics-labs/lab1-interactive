@@ -15,7 +15,7 @@ fai una previsione, sperimenta e interpreta i risultati.
 - [Distribuzioni, campioni e stimatori](capitoli/distribuzioni-stimatori.qmd):
   definizioni comuni, dalla probabilità all'incertezza della media.
 - [Binomiale](capitoli/binomiale.qmd): quanti successi in un numero fissato di prove?
-- [Poissoniana](capitoli/poisson.qmd): quanti eventi in un'unità di osservazione?
+- [Poissoniana](capitoli/poisson.qmd): quanti eventi in un certo $\Delta t$?
 - [Esponenziale](capitoli/esponenziale.qmd): quanto tempo passa fra due eventi?
 - [Gaussiana](capitoli/gaussiana.qmd) — come si distribuisce una componente della velocità delle molecole di un gas ideale?
 
